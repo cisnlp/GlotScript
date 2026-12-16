@@ -12,4 +12,4 @@ sc = separate_script
 ss = script_segments
 ws = word_scripts
 
-__version__ = '2.1'
+__version__ = '2.2'

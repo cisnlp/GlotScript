@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setup(
     name="GlotScript",
-    version="2.1",
+    version="2.2",
     author="Amir Hossein Kargaran",
     author_email="kargaranamir@email.com",
     description="A package for detecting the script (writing system) of given text.",
