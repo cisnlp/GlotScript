@@ -80,6 +80,31 @@ def test_word_scripts():
     assert word_scripts("   ") == []
 
 
+
+def test_batch_functions():
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        print("numpy not installed: batch functions not tested")
+        return
+    import random
+    from GlotScript import main_scripts, script_counts, sp_batch, SCRIPTS
+    rnd = random.Random(0)
+    special = list(string.whitespace + string.punctuation + string.digits) + ["\ufffd", "\u064b", "\u0670"]
+    texts = ["", " ", "123", "!!!", "a", "aб", "бa", "\ufffd", "日本語のテキスト", "Hello Привет", "\ud800x"]
+    texts += ["".join(chr(rnd.randrange(0x110000)) if rnd.random() < 0.6 else rnd.choice(special)
+                      for _ in range(rnd.randint(0, 30))) for _ in range(5000)]
+    for rp in (True, False):
+        for rd in (True, False):
+            f = get_script_predictor(rp, rd)
+            ref = [f(t) for t in texts]
+            assert sp_batch(texts, rp, rd) == ref
+            names, shares = main_scripts(texts, rp, rd)
+            assert [(n, float(s)) for n, s in zip(names, shares)] == [(r[0], float(r[1])) for r in ref]
+            assert script_counts(texts, rp, rd, chunk=50).tolist() == script_counts(texts, rp, rd).tolist()
+    c = script_counts(["abc дж"])
+    assert c.shape == (1, len(SCRIPTS)) and c[0, SCRIPTS.index("Latn")] == 3 and c[0, SCRIPTS.index("Cyrl")] == 2
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

@@ -4,6 +4,7 @@ from .GlotScript import script_segments
 from .GlotScript import word_scripts
 from .GlotScript import script_covers, COMPOSITE_SCRIPTS
 from .ranges import SCRIPT_RANGES, UNICODE_VERSION
+from .fast import script_table, script_counts, main_scripts, sp_batch, SCRIPTS  # need numpy when called
 
 
 sp = get_script_predictor(replace_punctuation=True, replace_digits=True)

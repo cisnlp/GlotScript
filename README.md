@@ -23,6 +23,9 @@ pip3 install GlotScript@git+https://github.com/cisnlp/GlotScript
 | `script_segments(text)` | `ss` | the text cut into single-script parts, with character offsets |
 | `word_scripts(text)` | `ws` | the main script of every word |
 | `script_covers(writing_system, script)` | | whether a writing system such as `Jpan` uses a script such as `Hira` |
+| `main_scripts(texts)` | | the main script and its share for many texts at once (numpy) |
+| `sp_batch(texts)` | | the output of `sp` for many texts at once (numpy) |
+| `script_counts(texts)` | | the number of characters of each script, per text (numpy) |
 
 All of them share one table of the scripts of Unicode characters, built the first time it is needed.
 
@@ -40,6 +43,28 @@ sp('This is Latin')[:2]
 
 The text is scored after removing white space, ASCII punctuation and ASCII digits
 (`get_script_predictor(replace_punctuation=True, replace_digits=True)`, the settings of `sp`).
+
+### Many texts at once
+
+For many texts, use the batch functions. They need numpy (`pip3 install "GlotScript[fast]"`) and give the same
+results as `sp`. They look up every character in a table of the scripts of all Unicode characters (one byte each,
+about 1.1 MB, built the first time it is needed).
+
+```python
+from GlotScript import main_scripts, sp_batch, script_counts, SCRIPTS
+
+names, shares = main_scripts(['This is Latin', 'これは日本人です'])
+>> array(['Latn', 'Hira'], dtype=object), array([1.   , 0.625])
+
+sp_batch(['This is Latin'])
+>> [('Latn', 1.0, {'details': {'Latn': 1.0}, 'tie': False, 'interval': 1})]
+
+script_counts(['abc дж'])  # one column per script of SCRIPTS
+```
+
+- About 8 times faster than `sp` on one CPU core (87 MB/s on short lines, 140 MB/s on web documents).
+- `device="cuda:0"` (needs torch) does the lookup and the counting on the GPU.
+- `script_counts` works on groups of about 2 million characters, so memory stays small for large batches.
 
 ### Characters of each script
 
